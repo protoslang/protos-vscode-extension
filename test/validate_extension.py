@@ -58,7 +58,7 @@ def main():
     except OSError as exc:
         fail(str(exc))
 
-    if source_lock.get("repository") != "guillermomolina/protos":
+    if source_lock.get("repository") != "protoslang/protos":
         fail("Protos runtime lock repository authority changed")
 
     revision = source_lock.get("revision")
@@ -128,7 +128,7 @@ def main():
             )
 
     readme_authority = (
-        "repository      = guillermomolina/protos\n"
+        "repository      = protoslang/protos\n"
         "source revision = %s\n"
         "release tag     = %s\n"
         "release asset   = %s\n"

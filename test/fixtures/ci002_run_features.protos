@@ -1,5 +1,5 @@
 // CI002: installed-VSIX execution assertions.
-// Semantics belong to guillermomolina/protos.
+// Semantics belong to protoslang/protos.
 
 Assertions: import("std:test/assertions")
 

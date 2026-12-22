@@ -1,5 +1,5 @@
 // CI003: contextual match through installed VSIX.
-// Canonical semantics belong to guillermomolina/protos.
+// Canonical semantics belong to protoslang/protos.
 
 Assertions: import("std:test/assertions")
 

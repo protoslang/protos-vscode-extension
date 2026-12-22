@@ -44,7 +44,7 @@ def read_lock() -> dict[str, object]:
         if not isinstance(value, str) or not value:
             fail(f"invalid locked runtime field: {key}")
 
-    if data["repository"] != "guillermomolina/protos":
+    if data["repository"] != "protoslang/protos":
         fail(f"unexpected repository: {data['repository']}")
 
     if not re.fullmatch(r"[0-9a-f]{40}", data["revision"]):

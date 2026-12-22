@@ -200,7 +200,7 @@ function testExecutionPathSchemeContract() {
 
     const virtual = {
         scheme: "vscode-vfs",
-        path: "/guillermomolina/protos/demo.protos",
+        path: "/protoslang/protos/demo.protos",
         fsPath: "/must/not/be/used"
     };
     assert.equal(executionPathForUri(h.vscode, virtual), undefined);

@@ -17,7 +17,7 @@ const {
 
 function fixture(version) {
   return {
-    repository: "guillermomolina/protos",
+    repository: "protoslang/protos",
     revision: "a".repeat(40),
     release_version: version,
     release_tag: `v${version}`,

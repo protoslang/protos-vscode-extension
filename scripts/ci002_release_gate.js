@@ -88,7 +88,7 @@ function classifyLockedRelease(lock) {
 
   if (
     lock.repository !==
-    "guillermomolina/protos"
+    "protoslang/protos"
   ) {
     throw new Error(
       "CI002 locked runtime repository mismatch"

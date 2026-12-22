@@ -2,20 +2,20 @@
 
 ## Repository ownership
 
-`guillermomolina/protos-vscode-extension` owns the Protos VS Code extension as a standalone product.
+`protoslang/protos-vscode-extension` owns the Protos VS Code extension as a standalone product.
 
-The canonical Protos language, runtime, specification, and core implementation remain owned by `guillermomolina/protos`.
+The canonical Protos language, runtime, specification, and core implementation remain owned by `protoslang/protos`.
 
 ## Cross-repository Protos authority
 
 Formal Protos project work remains operationally governed from
-`guillermomolina/protos`. Normative Protos language and Standard Library
-semantics remain under `guillermomolina/protos/spec`.
+`protoslang/protos`. Normative Protos language and Standard Library
+semantics remain under `protoslang/protos/spec`.
 
 Canonical durable, non-normative Protos project records live in:
 
 ```text
-guillermomolina/protos-project-docs:docs/project/**
+protoslang/protos-project-docs:docs/project/**
 ```
 
 This repository remains authoritative for extension source, packaging, VSIX and
@@ -25,7 +25,7 @@ families.
 
 Do not duplicate a formal Protos work item here merely because extension work
 implements part of it. When a formal Protos work item requires durable project
-evidence, publish that durable record in `guillermomolina/protos-project-docs`
+evidence, publish that durable record in `protoslang/protos-project-docs`
 and reference the exact extension revision or immutable artifact identity.
 
 ## Issue families
@@ -37,7 +37,7 @@ Use issue families owned by this repository only:
 - `DOC` — extension-specific documentation.
 - `REL` — release and distribution work.
 
-Do not create core Protos language/runtime work here. Such work belongs in `guillermomolina/protos`.
+Do not create core Protos language/runtime work here. Such work belongs in `protoslang/protos`.
 
 ## Issue numbering
 
@@ -56,7 +56,7 @@ When work moves from another repository:
 
 ## Product boundary
 
-Extension issues must not silently broaden into language/runtime semantic decisions. If implementation reveals a substantive Protos language or runtime decision, stop the affected extension work and open or reference the corresponding decision/work item in `guillermomolina/protos`.
+Extension issues must not silently broaden into language/runtime semantic decisions. If implementation reveals a substantive Protos language or runtime decision, stop the affected extension work and open or reference the corresponding decision/work item in `protoslang/protos`.
 
 ## Validation
 

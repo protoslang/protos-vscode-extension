@@ -5,7 +5,7 @@ VS Code extension for the Protos programming language.
 This repository is the product and distribution home for the Protos VS Code
 extension. The canonical Protos language, specification, parser, resolver and
 runtime remain owned by the
-[`guillermomolina/protos`](https://github.com/guillermomolina/protos) repository.
+[`protoslang/protos`](https://github.com/protoslang/protos) repository.
 
 ## Protos runtime authority
 
@@ -17,7 +17,7 @@ The exact published runtime identity is recorded in
 [`protos-source.lock.json`](protos-source.lock.json):
 
 ```text
-repository      = guillermomolina/protos
+repository      = protoslang/protos
 source revision = 328ca5a3ecde93ad61ed688ad6fa2790995a1ea7
 release tag     = v0.4.252
 release asset   = protos-0.4.252-native-linux-x86_64.zip
@@ -298,7 +298,7 @@ why the semantic result remains unchanged.
 ## Issue tracking
 
 This repository has independent issue tracking from
-[`guillermomolina/protos`](https://github.com/guillermomolina/protos/issues).
+[`protoslang/protos`](https://github.com/protoslang/protos/issues).
 
 Issues concerning the VS Code extension belong here, including:
 
@@ -323,12 +323,12 @@ Protos repository the owner of current extension work.
 The repository boundary is intentionally:
 
 ```text
-guillermomolina/protos
+protoslang/protos
     canonical language/runtime source
                 │
                 │ published release artifact
                 ▼
-guillermomolina/protos-vscode-extension
+protoslang/protos-vscode-extension
     editor integration
     packaging
     CI
