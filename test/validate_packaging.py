@@ -21,7 +21,7 @@ EXPECTED_DEPENDENCIES = {
 }
 EXPECTED_DEV_DEPENDENCIES = {
     "@vscode/test-electron": "3.1.0",
-    "@vscode/vsce": "4.0.0",
+    "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "yauzl": "^3.4.0",
     "yazl": "^2.5.1",
@@ -181,7 +181,7 @@ def main():
     print("VSCODE_MODULE=EXTERNAL_HOST_PROVIDED")
     print("PRODUCTION_ENTRY=dist/extension.js")
     print("BUILD_TOOL_ESBUILD=0.28.2")
-    print("PACKAGE_TOOL_VSCE=4.0.0")
+    print("PACKAGE_TOOL_VSCE=4.1.1")
     print("PRODUCTION_NODE_MODULES_IN_VSIX_POLICY=NO")
     print("PROTOS_RUNTIME_IN_VSIX=NO")
     print("PACKAGE_LICENSE=license.txt")
