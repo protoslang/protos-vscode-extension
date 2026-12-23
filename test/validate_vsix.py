@@ -7,7 +7,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_EXTENSION_NAME = "protos"
 EXPECTED_EXTENSION_PUBLISHER = "guillermomolina"
-EXPECTED_EXTENSION_VERSION = "0.2.4"
+EXPECTED_EXTENSION_VERSION = json.loads(
+    (ROOT / "package.json").read_text(encoding="utf-8")
+)["version"]
 
 EXPECTED_EXTENSION_FILES = {
     "extension/readme.md",

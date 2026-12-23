@@ -53,7 +53,7 @@ Those responsibilities remain in the canonical Protos repository.
 extension id:    guillermomolina.protos
 extension name:  protos
 publisher:       guillermomolina
-extension ver.:  0.2.4
+extension ver.:  0.2.6
 engines.vscode:  ^1.104.0
 language id:     protos
 file extension:  .protos
@@ -271,6 +271,22 @@ The same acceptance run produces `protos-vscode.vsix` and
 those files as the canonical workflow artifact. CI therefore validates and
 publishes the artifact produced by the same repository authority instead of
 rebuilding a second VSIX in downstream jobs.
+
+## Marketplace publishing
+
+Pushing a `vX.Y.Z` tag that matches the `package.json` version runs
+[`publish-marketplace.yaml`](.github/workflows/publish-marketplace.yaml). It
+executes the same `make test` authority and publishes the resulting canonical
+VSIX with Marketplace Trusted Publishing, without a stored token.
+
+This requires a Trusted Publishing policy on the Marketplace publisher:
+
+```text
+repository owner: protoslang
+repository:       protos-vscode-extension
+workflow:         publish-marketplace.yaml
+environment:      (empty)
+```
 
 ## Reproducibility
 

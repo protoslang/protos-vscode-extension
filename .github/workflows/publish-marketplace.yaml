@@ -1,0 +1,56 @@
+name: Publish to VS Code Marketplace
+
+# Publishes the exact VSIX validated by `make test`, using Marketplace Trusted
+# Publishing (GitHub OIDC). No PAT or repository secret is involved.
+# The Marketplace policy names this file: do not rename it without updating it.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: publish-marketplace
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/vscode-extension-ci.yaml
+
+  publish:
+    name: Publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout extension repository
+        uses: actions/checkout@v5
+
+      - name: Check that the tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install locked vsce
+        run: npm ci --ignore-scripts
+
+      - name: Download validated VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: protos-vscode-vsix-${{ github.sha }}
+
+      - name: Verify VSIX checksum
+        run: sha256sum --check protos-vscode.vsix.sha256
+
+      - name: Publish
+        run: npx --no-install vsce publish --oidc --packagePath protos-vscode.vsix
