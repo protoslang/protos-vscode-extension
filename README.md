@@ -18,11 +18,11 @@ The exact published runtime identity is recorded in
 
 ```text
 repository      = protoslang/protos
-source revision = 328ca5a3ecde93ad61ed688ad6fa2790995a1ea7
-release tag     = v0.4.252
-release asset   = protos-0.4.252-native-linux-x86_64.zip
-asset sha256    = 499b8f1f3304db6e38fdf5f14183f1ddd87e05926ff852a755d36cbe2e81919f
-graalvm release = 25.5.5.0.3
+source revision = 3febf9314865d5dc308990b9e91606af9ea8c171
+release tag     = v0.4.317
+release asset   = protos-0.4.317-native-linux-x86_64.zip
+asset sha256    = c84c3086ee701eb3452b4dd3163935c99bafd829939beec06a662b1991736c5b
+graalvm release = 25.6.5.1
 ```
 
 For acceptance, the lock is the authority for both the exact Protos source
@@ -53,7 +53,7 @@ Those responsibilities remain in the canonical Protos repository.
 extension id:    guillermomolina.protos
 extension name:  protos
 publisher:       guillermomolina
-extension ver.:  0.2.6
+extension ver.:  0.2.7
 engines.vscode:  ^1.104.0
 language id:     protos
 file extension:  .protos
