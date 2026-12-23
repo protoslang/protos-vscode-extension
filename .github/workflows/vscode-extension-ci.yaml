@@ -1,7 +1,12 @@
 name: VS Code extension CI
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ jobs:
       - name: Run repository test authority in dev container
         uses: devcontainers/ci@v0.3
         with:
+          configFile: .devcontainer/ci/devcontainer.json
           push: never
           runCmd: make test
 

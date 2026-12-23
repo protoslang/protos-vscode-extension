@@ -1,0 +1,14 @@
+{
+    // GitHub Actions runs Docker, which rejects the Podman-only
+    // "--userns=keep-id" argument used by ../devcontainer.json.
+    // Same image; updateRemoteUserUID keeps its default so that the
+    // container user can write to the runner-owned checkout.
+    "name": "Protos VS Code Extension CI",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": "../.."
+    },
+    "runArgs": ["--shm-size=1g"],
+    "remoteUser": "node",
+    "postCreateCommand": "npm ci"
+}
