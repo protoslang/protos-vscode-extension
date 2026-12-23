@@ -220,7 +220,7 @@ def main():
 
     expected_dev_dependencies = {
         "@vscode/test-electron": "3.1.0",
-        "@vscode/vsce": "4.0.0",
+        "@vscode/vsce": "4.1.1",
         "esbuild": "0.28.2",
         "yauzl": "^3.4.0",
         "yazl": "^2.5.1",
