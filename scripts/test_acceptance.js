@@ -48,6 +48,17 @@ const EXTENSION_INSTALL_ID =
   "guillermomolina.protos@" +
   require("../package.json").version;
 
+// Variables inherited from a VS Code integrated terminal (notably
+// VSCODE_IPC_HOOK_CLI) make the downloaded `code` CLI install extensions into
+// the developer's running editor instead of the isolated acceptance profile.
+const CHILD_ENV =
+  Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([name]) =>
+        !/^(VSCODE|ELECTRON)_/.test(name)
+    )
+  );
+
 
 function commandText(command, args) {
   return [command, ...args]
@@ -78,7 +89,7 @@ function run(command, args, options = {}) {
       args,
       {
         cwd: options.cwd || ROOT,
-        env: options.env || process.env,
+        env: options.env || CHILD_ENV,
         stdio: "inherit",
         encoding: "utf8",
         shell: false
@@ -114,7 +125,7 @@ function runCapture(
       args,
       {
         cwd: options.cwd || ROOT,
-        env: options.env || process.env,
+        env: options.env || CHILD_ENV,
         stdio: [
           "ignore",
           "pipe",
@@ -235,7 +246,7 @@ async function launchScenario(
       launchArgs,
       {
         cwd: ROOT,
-        env: process.env,
+        env: CHILD_ENV,
         detached: true,
         stdio: [
           "ignore",
