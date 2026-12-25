@@ -18,10 +18,10 @@ The exact published runtime identity is recorded in
 
 ```text
 repository      = protoslang/protos
-source revision = 3febf9314865d5dc308990b9e91606af9ea8c171
-release tag     = v0.4.317
-release asset   = protos-0.4.317-native-linux-x86_64.zip
-asset sha256    = c84c3086ee701eb3452b4dd3163935c99bafd829939beec06a662b1991736c5b
+source revision = 06e9eab7b6d6c502698003b9532ece6e320e0264
+release tag     = v0.4.387
+release asset   = protos-0.4.387-native-linux-x86_64.zip
+asset sha256    = 2f5833b90aba791f985f4ba7ada0d3a4b415ebc6edbece3ccd585930e941ef57
 graalvm release = 25.6.5.1
 ```
 
@@ -98,11 +98,12 @@ Run Current File and Debug execute the program through the configured launcher
 and pass no capability options. The configured runtime therefore decides which
 host capabilities the program receives:
 
-- before Protos 0.4.357, including the locked 0.4.317 runtime: none;
-- from Protos 0.4.357: the launcher's defaults for trusted local programs,
-  which include filesystem, network and external execution. The filesystem
-  capability covers the directory of the source file, because Run and Debug
-  use it as the working directory.
+- before Protos 0.4.357: none;
+- from Protos 0.4.357, including the locked 0.4.387 runtime: the launcher's
+  defaults for trusted local programs. These include network, external
+  execution, access to any host path through `hostPaths`, and a filesystem
+  capability over the directory of the source file, because Run and Debug use
+  it as the working directory.
 
 The extension has no setting to restrict or select these capabilities. In
 particular, `args` in a debug configuration are application arguments: they
