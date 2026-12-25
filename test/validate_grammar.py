@@ -48,10 +48,49 @@ def main():
     if not isinstance(repository, dict):
         fail("repository must be an object")
 
-    for required in ("comments", "strings", "escapes", "numbers", "reserved",
-                     "ellipsis", "operators", "punctuation"):
+    for required in ("shebang", "comments", "strings", "escapes", "numbers",
+                     "reserved", "ellipsis", "operators", "punctuation"):
         if required not in repository:
             fail("missing repository pattern: " + required)
+
+    # D309-B: `#!` starts a comment only as the first two characters of
+    # the source text, so the rule must be anchored with \A, not ^.
+    top_level = grammar.get("patterns")
+    if not top_level or top_level[0] != {"include": "#shebang"}:
+        fail("#shebang must be the first top-level include")
+    shebang_scope = "comment.line.shebang.protos"
+    shebang_rules = repository["shebang"].get("patterns", [])
+    if (
+        len(shebang_rules) != 1
+        or shebang_rules[0].get("name") != shebang_scope
+        or [value for key, value in collect(grammar)
+            if key == "name"].count(shebang_scope) != 1
+    ):
+        fail("expected exactly one shebang rule: " + shebang_scope)
+    try:
+        shebang_source = shebang_rules[0]["match"]
+        shebang_re = re.compile(shebang_source)
+        shebang_multiline_re = re.compile(shebang_source, re.MULTILINE)
+    except (KeyError, re.error) as exc:
+        fail("shebang pattern is not Python-checkable: " + str(exc))
+    for line in (
+        "#!",
+        "#!/usr/bin/env protos",
+        "#!/usr/bin/env -S protos --restricted",
+    ):
+        if shebang_re.fullmatch(line) is None:
+            fail("interpreter line is not highlighted: " + line)
+    for text in (" #!x", "\n#!x", "// c\n#!x", "\ufeff#!x", "# x"):
+        if (
+            shebang_re.search(text) is not None
+            or shebang_multiline_re.search(text) is not None
+        ):
+            fail("non-initial #! highlighted as a comment: " + ascii(text))
+    if [
+        match.span()
+        for match in shebang_multiline_re.finditer("#!x\n#!y")
+    ] != [(0, 3)]:
+        fail("shebang rule must match only the first source line")
 
     operator_rules = [
         item for item in repository["operators"].get("patterns", [])
@@ -256,6 +295,7 @@ def main():
     print("BUG002_CONTEXTUAL_FIXTURES: PASS")
     print("CI002_D237_LEXICAL_FIXTURES: PASS")
     print("CI003_CONTEXTUAL_MATCH_LEXICAL_FIXTURES: PASS")
+    print("I221_INITIAL_INTERPRETER_LINE: PASS")
     print("BUG002_OPERATOR_POLICY: BROAD_TEXTMATE_ONLY")
 
 if __name__ == "__main__":

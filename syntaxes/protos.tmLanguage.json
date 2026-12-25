@@ -4,6 +4,9 @@
   "scopeName": "source.protos",
   "patterns": [
     {
+      "include": "#shebang"
+    },
+    {
       "include": "#comments"
     },
     {
@@ -26,6 +29,14 @@
     }
   ],
   "repository": {
+    "shebang": {
+      "patterns": [
+        {
+          "name": "comment.line.shebang.protos",
+          "match": "\\A#!.*$"
+        }
+      ]
+    },
     "comments": {
       "patterns": [
         {
