@@ -1,0 +1,15 @@
+// AUD028: a restricted Run gives the program no host capabilities.
+// Semantics belong to protoslang/protos.
+
+Assertions: import("std:test/assertions")
+
+Assertions.require(context.hasSlot("filesystem") == false)
+Assertions.require(context.hasSlot("network") == false)
+Assertions.require(context.hasSlot("resolver") == false)
+Assertions.require(context.hasSlot("entropy") == false)
+Assertions.require(context.hasSlot("clock") == false)
+Assertions.require(context.hasSlot("timing") == false)
+Assertions.require(context.hasSlot("execution") == false)
+Assertions.require(context.hasSlot("hostPaths") == false)
+
+print("AUD028_RESTRICTED_PERMISSIONS_COMPLETED")

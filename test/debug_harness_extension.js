@@ -211,6 +211,14 @@ async function activate() {
       vscode.ConfigurationTarget.Global
     );
 
+    if (config.permissions) {
+      await vscode.workspace.getConfiguration("protos").update(
+        "runtime.permissions",
+        config.permissions,
+        vscode.ConfigurationTarget.Global
+      );
+    }
+
     const document = await vscode.workspace.openTextDocument(
       vscode.Uri.file(fixturePath)
     );

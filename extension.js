@@ -3,6 +3,7 @@
 const path = require("path");
 const {
     DEBUG_TYPE,
+    configuredPermissionArguments,
     createDebugAdapterDescriptorFactory
 } = require("./debug_adapter");
 
@@ -140,6 +141,14 @@ function createRunCurrentFile(vscode, pathModule = path) {
             return;
         }
 
+        let permissionArguments;
+        try {
+            permissionArguments = configuredPermissionArguments(vscode);
+        } catch (error) {
+            await vscode.window.showErrorMessage(error.message);
+            return;
+        }
+
         const sourcePath = executionPathForUri(vscode, document.uri);
         if (!sourcePath) {
             await vscode.window.showErrorMessage(
@@ -151,7 +160,7 @@ function createRunCurrentFile(vscode, pathModule = path) {
         const cwd = pathModule.dirname(sourcePath);
         const execution = new vscode.ProcessExecution(
             configuredRuntime,
-            [sourcePath],
+            [...permissionArguments, sourcePath],
             { cwd }
         );
 

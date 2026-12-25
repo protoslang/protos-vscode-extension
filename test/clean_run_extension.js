@@ -66,13 +66,18 @@ async function activate() {
     if (ci002RunFeature) {
       const execution = event.execution.task.execution;
       const expectedCwd = path.dirname(fixturePath);
+      const expectedOptions =
+        config.permissions === "restricted" ? ["--restricted"] : [];
 
       const matched = Boolean(
         execution &&
         execution.process === runtime &&
         Array.isArray(execution.args) &&
-        execution.args.length === 1 &&
-        path.resolve(execution.args[0]) ===
+        execution.args.length === expectedOptions.length + 1 &&
+        expectedOptions.every(
+          (option, index) => execution.args[index] === option
+        ) &&
+        path.resolve(execution.args[expectedOptions.length]) ===
           path.resolve(fixturePath) &&
         execution.options &&
         path.resolve(execution.options.cwd) ===
@@ -127,6 +132,11 @@ async function activate() {
     await vscode.workspace
       .getConfiguration("protos")
       .update("runtime.executable", runtime, true);
+    if (config.permissions) {
+      await vscode.workspace
+        .getConfiguration("protos")
+        .update("runtime.permissions", config.permissions, true);
+    }
     result.runtimeConfigured = true;
 
     const commands = await vscode.commands.getCommands(true);

@@ -63,6 +63,20 @@
           "default": "protos",
           "scope": "machine",
           "description": "Protos launcher executable used by Run Current File, debugging, and the static language server. Defaults to 'protos' resolved through PATH."
+        },
+        "protos.runtime.permissions": {
+          "type": "string",
+          "enum": [
+            "default",
+            "restricted"
+          ],
+          "enumDescriptions": [
+            "Pass no option: the configured runtime applies its own default permissions.",
+            "Pass --restricted: the program receives no host capabilities. Requires Protos 0.4.357 or later."
+          ],
+          "default": "default",
+          "scope": "machine",
+          "description": "Host capabilities given to programs started by Run Current File and Debug. Does not affect the language server or formatting. Not an operating-system sandbox."
         }
       }
     },
@@ -119,7 +133,8 @@
     "untrustedWorkspaces": {
       "supported": "limited",
       "restrictedConfigurations": [
-        "protos.runtime.executable"
+        "protos.runtime.executable",
+        "protos.runtime.permissions"
       ]
     }
   },

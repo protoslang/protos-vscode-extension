@@ -72,6 +72,9 @@ The default value is:
 protos
 ```
 
+`protos.runtime.permissions` selects the permissions of Run and Debug; see
+[Runtime permissions](#runtime-permissions).
+
 The extension does not embed the Protos runtime.
 
 ## Features
@@ -94,25 +97,30 @@ Language semantics remain external to the extension.
 
 ## Runtime permissions
 
-Run Current File and Debug execute the program through the configured launcher
-and pass no capability options. The configured runtime therefore decides which
-host capabilities the program receives:
+The `protos.runtime.permissions` setting chooses which host capabilities a
+program receives when Run Current File or Debug starts it:
 
-- before Protos 0.4.357: none;
-- from Protos 0.4.357, including the locked 0.4.387 runtime: the launcher's
+- `default`: the extension passes no permission option, so the configured
+  runtime decides. Before Protos 0.4.357 the program receives none. From
+  0.4.357, including the locked 0.4.387 runtime, it receives the launcher's
   defaults for trusted local programs. These include network, external
   execution, access to any host path through `hostPaths`, and a filesystem
   capability over the directory of the source file, because Run and Debug use
   it as the working directory.
+- `restricted`: the extension passes `--restricted` and the program receives
+  none. Earlier runtimes than 0.4.357 reject that option, so the program does
+  not start.
 
-The extension has no setting to restrict or select these capabilities. In
-particular, `args` in a debug configuration are application arguments: they
-follow the source file, so `--restricted` or `--allow-...` there does not change
-the permissions. To choose them, run the program from a terminal, placing the
-options before the source file:
+Set it in your user settings, or in the remote settings when using VS Code
+Remote. VS Code ignores it in workspace settings, so a project cannot choose
+its own permissions.
+
+`args` in a debug configuration are application arguments: they follow the
+source file, so `--restricted` or `--allow-...` there does not change the
+permissions. To grant individual capabilities, run the program from a terminal,
+placing the options before the source file:
 
 ```sh
-protos --restricted program.protos        # Protos 0.4.357 or later
 protos --allow-network program.protos
 ```
 

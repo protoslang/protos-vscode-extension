@@ -73,6 +73,11 @@ function vscodeHarness(options = {}) {
                 assert.equal(section, "protos");
                 return {
                     get(key, fallback) {
+                        if (key === "runtime.permissions") {
+                            return Object.hasOwn(options, "permissions")
+                                ? options.permissions
+                                : fallback;
+                        }
                         assert.equal(key, "runtime.executable");
                         return Object.prototype.hasOwnProperty.call(
                             options,
@@ -319,6 +324,60 @@ async function testDescriptorSpawnsOneLauncherAndReturnsServer() {
     assert.equal(factory.activeSessionCount(), 0);
 }
 
+async function testRestrictedPermissionsPrecedeTheProgram() {
+    const h = vscodeHarness({ permissions: "restricted" });
+    const child = fakeChild();
+    const spawns = [];
+    const factory = createDebugAdapterDescriptorFactory(h.vscode, {
+        outputChannel: h.outputChannel,
+        spawn(_command, args) {
+            spawns.push(args);
+            return child;
+        }
+    });
+
+    const promise = factory.createDebugAdapterDescriptor({
+        id: "restricted-permissions",
+        configuration: {
+            type: "protos",
+            request: "launch",
+            program: "/workspace/demo.protos",
+            args: ["one"]
+        }
+    });
+    child.stdout.write(readiness() + "\n");
+    await promise;
+
+    assert.deepEqual(spawns, [
+        ["debug", "--restricted", "/workspace/demo.protos", "one"]
+    ]);
+}
+
+async function testInvalidPermissionsDoNotSpawn() {
+    for (const permissions of ["Restricted", "toString", null]) {
+        const h = vscodeHarness({ permissions });
+        let spawned = false;
+        const factory = createDebugAdapterDescriptorFactory(h.vscode, {
+            spawn() {
+                spawned = true;
+                return fakeChild();
+            }
+        });
+        await assert.rejects(
+            factory.createDebugAdapterDescriptor({
+                id: "permissions",
+                configuration: {
+                    type: "protos",
+                    request: "launch",
+                    program: "/workspace/demo.protos"
+                }
+            }),
+            /protos.runtime.permissions/
+        );
+        assert.equal(spawned, false);
+    }
+}
+
 async function testDescriptorRejectsInvalidEndpointAndKillsChild() {
     const h = vscodeHarness();
     const child = fakeChild();
@@ -473,6 +532,8 @@ async function main() {
     await testProviderPreservesPersistedLaunchAndArgs();
     await testProviderRejectsUnsupportedSurfaces();
     await testDescriptorSpawnsOneLauncherAndReturnsServer();
+    await testRestrictedPermissionsPrecedeTheProgram();
+    await testInvalidPermissionsDoNotSpawn();
     await testDescriptorRejectsInvalidEndpointAndKillsChild();
     await testDescriptorRejectsExitBeforeReadiness();
     await testConcurrentSessionsRemainIndependent();

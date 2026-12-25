@@ -193,6 +193,30 @@ function awaitDebugReadiness(child, outputChannel) {
     });
 }
 
+// Launcher options placed before the program entry, by permissions setting.
+const PERMISSION_ARGUMENTS = Object.freeze({
+    default: Object.freeze([]),
+    restricted: Object.freeze(["--restricted"])
+});
+
+// Throws on an unknown value: falling back to the defaults would grant
+// capabilities that the user tried to withhold.
+function configuredPermissionArguments(vscode) {
+    const permissions = vscode.workspace
+        .getConfiguration("protos")
+        .get("runtime.permissions", "default");
+
+    if (
+        typeof permissions !== "string" ||
+        !Object.hasOwn(PERMISSION_ARGUMENTS, permissions)
+    ) {
+        throw new Error(
+            'Set protos.runtime.permissions to "default" or "restricted".'
+        );
+    }
+    return PERMISSION_ARGUMENTS[permissions];
+}
+
 function createDebugAdapterDescriptorFactory(vscode, options = {}) {
     const spawnImpl = options.spawn || spawn;
     const pathModule = options.path || path;
@@ -267,13 +291,14 @@ function createDebugAdapterDescriptorFactory(vscode, options = {}) {
             const { program, applicationArgs } =
                 validateLaunchConfiguration(session);
             const runtimeExecutable = configuredRuntimeExecutable();
+            const permissionArguments = configuredPermissionArguments(vscode);
             const cwd = pathModule.dirname(program);
 
             let child;
             try {
                 child = spawnImpl(
                     runtimeExecutable,
-                    ["debug", program, ...applicationArgs],
+                    ["debug", ...permissionArguments, program, ...applicationArgs],
                     {
                         cwd,
                         shell: false,
@@ -342,6 +367,7 @@ function createDebugAdapterDescriptorFactory(vscode, options = {}) {
 }
 
 module.exports = {
+    configuredPermissionArguments,
     DEBUG_TYPE,
     READY_PREFIX,
     READY_VERSION,

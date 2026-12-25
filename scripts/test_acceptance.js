@@ -298,6 +298,7 @@ function writeScenarioConfig(
     quitWhenFinished: false,
     mode: spec.formattingMode || null,
     ci002Kind: spec.ci002Kind || null,
+    permissions: spec.permissions || null,
     ci002RunFeature:
       spec.ci002RunFeature === true,
     ci002ExpectedLocalValue:
@@ -472,6 +473,15 @@ async function runScenario(
           "editor.formatOnSave": true
         }
       }
+    );
+  }
+
+  // A project must not be able to undo the user's permissions setting.
+  if (spec.permissions) {
+    fs.mkdirSync(path.join(scenarioRoot, ".vscode"), { recursive: true });
+    writeJson(
+      path.join(scenarioRoot, ".vscode", "settings.json"),
+      { "protos.runtime.permissions": "default" }
     );
   }
 
@@ -1011,6 +1021,38 @@ async function main() {
         "saved:2",
       saveExpected:
         "saved: 2\n"
+    },
+    {
+      name: "restricted-run",
+      heading: "REAL RUN WITH RESTRICTED PERMISSIONS",
+      makeHarness: "clean_run_make_vsix.py",
+      validator: "ci002_run_validate.py",
+      configPath: "/tmp/protos-vscode-i3b.json",
+      fixtureName: "restricted-run.protos",
+      fixture: fs.readFileSync(
+        path.join(
+          ROOT, "test", "fixtures", "restricted_permissions.protos"
+        ),
+        "utf8"
+      ),
+      timeoutMilliseconds: 90000,
+      ci002RunFeature: true,
+      permissions: "restricted"
+    },
+    {
+      name: "restricted-debug",
+      heading: "REAL DEBUG WITH RESTRICTED PERMISSIONS",
+      makeHarness: "debug_harness_make_vsix.py",
+      validator: "debug_harness_validate.py",
+      configPath: "/tmp/protos-vscode-i3c.json",
+      fixtureName: "restricted-debug.protos",
+      fixture:
+        'x: context.hasSlot("network")\n' +
+        "print(x)\n" +
+        'print("done")\n',
+      timeoutMilliseconds: 120000,
+      ci002ExpectedLocalValue: "false",
+      permissions: "restricted"
     }
   ];
 

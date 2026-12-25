@@ -81,6 +81,11 @@ function harness(options = {}) {
                 assert.equal(section, "protos");
                 return {
                     get(key, fallback) {
+                        if (key === "runtime.permissions") {
+                            return Object.hasOwn(options, "permissions")
+                                ? options.permissions
+                                : fallback;
+                        }
                         assert.equal(key, "runtime.executable");
                         return Object.prototype.hasOwnProperty.call(options, "runtime")
                             ? options.runtime
@@ -154,6 +159,17 @@ async function testConfiguredRuntimeIsPassedWithoutShellQuoting() {
     assert.equal(h.calls.tasks.length, 1);
     assert.equal(h.calls.tasks[0].execution.process, runtime);
     assert.deepEqual(h.calls.tasks[0].execution.args, [h.document.uri.fsPath]);
+}
+
+async function testRestrictedPermissionsPrecedeTheSource() {
+    const h = harness({ permissions: "restricted" });
+    await createRunCurrentFile(h.vscode)();
+
+    assert.equal(h.calls.tasks.length, 1);
+    assert.deepEqual(h.calls.tasks[0].execution.args, [
+        "--restricted",
+        h.document.uri.fsPath
+    ]);
 }
 
 async function testRemoteProcessExecutionUsesWorkspaceHostPath() {
@@ -242,7 +258,10 @@ async function testTrustAndDocumentGuards() {
         { languageId: "plaintext" },
         { scheme: "untitled" },
         { scheme: "vscode-vfs" },
-        { runtime: "   " }
+        { runtime: "   " },
+        { permissions: "Restricted" },
+        { permissions: "toString" },
+        { permissions: null }
     ]) {
         const h = harness(options);
         await createRunCurrentFile(h.vscode)();
@@ -275,6 +294,7 @@ function testActivationRegistersOnlyTheRunCommand() {
 async function main() {
     await testDefaultProcessExecution();
     await testConfiguredRuntimeIsPassedWithoutShellQuoting();
+    await testRestrictedPermissionsPrecedeTheSource();
     await testRemoteProcessExecutionUsesWorkspaceHostPath();
     await testRemoteWindowsPathUsesRemoteHostNativeConversion();
     testExecutionPathSchemeContract();

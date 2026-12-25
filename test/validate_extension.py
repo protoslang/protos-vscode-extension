@@ -231,7 +231,10 @@ def main():
     expected_capabilities = {
         "untrustedWorkspaces": {
             "supported": "limited",
-            "restrictedConfigurations": ["protos.runtime.executable"],
+            "restrictedConfigurations": [
+                "protos.runtime.executable",
+                "protos.runtime.permissions",
+            ],
         }
     }
     if package.get("capabilities") != expected_capabilities:
@@ -302,11 +305,29 @@ def main():
                     "debugging, and the static language server. Defaults to "
                     "'protos' resolved through PATH."
                 ),
-            }
+            },
+            # Machine scope keeps a project from choosing its own permissions.
+            "protos.runtime.permissions": {
+                "type": "string",
+                "enum": ["default", "restricted"],
+                "enumDescriptions": [
+                    "Pass no option: the configured runtime applies its own "
+                    "default permissions.",
+                    "Pass --restricted: the program receives no host "
+                    "capabilities. Requires Protos 0.4.357 or later.",
+                ],
+                "default": "default",
+                "scope": "machine",
+                "description": (
+                    "Host capabilities given to programs started by Run "
+                    "Current File and Debug. Does not affect the language "
+                    "server or formatting. Not an operating-system sandbox."
+                ),
+            },
         },
     }
     if contributes["configuration"] != expected_runtime:
-        fail("runtime executable configuration changed outside LM009-C/E contract")
+        fail("runtime configuration changed outside LM009-C/E and AUD028 contract")
 
     if contributes["breakpoints"] != [{"language": "protos"}]:
         fail("LM009-E must enable breakpoints only for Protos")
@@ -366,6 +387,7 @@ def main():
         'vscode.Uri.from({ scheme: "file", path: uri.path }).fsPath',
         "await document.save()",
         "new vscode.ProcessExecution(",
+        "[...permissionArguments, sourcePath]",
         "vscode.tasks.executeTask(task)",
         "createProtosDebugConfigurationProvider",
         'config.request !== "launch"',
@@ -395,7 +417,9 @@ def main():
         'LOOPBACKS.addSubnet("127.0.0.0", 8, "ipv4")',
         'LOOPBACKS.addAddress("::1", "ipv6")',
         '.get("runtime.executable", defaultRuntimeExecutable)',
-        '["debug", program, ...applicationArgs]',
+        '["debug", ...permissionArguments, program, ...applicationArgs]',
+        '.get("runtime.permissions", "default")',
+        'restricted: Object.freeze(["--restricted"])',
         "shell: false",
         'stdio: ["ignore", "pipe", "pipe"]',
         "awaitDebugReadiness(child, outputChannel)",

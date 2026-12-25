@@ -48,9 +48,9 @@ const required = [
   "ci002-debug-features"
 ];
 
-test("old release retains six baseline scenarios", () => {
+test("old release retains eight baseline scenarios", () => {
   const names = plan(false).map(row => row.name);
-  assert.equal(names.length, 6);
+  assert.equal(names.length, 8);
   assert.ok(names.includes("ci002-lsp-baseline"));
   for (const name of required) {
     assert.ok(!names.includes(name));
@@ -59,7 +59,7 @@ test("old release retains six baseline scenarios", () => {
 
 test("eligible release includes four unique feature scenarios", () => {
   const names = plan(true).map(row => row.name);
-  assert.equal(names.length, 10);
+  assert.equal(names.length, 12);
   assert.equal(new Set(names).size, names.length);
   assert.deepEqual(
     names.filter(n => n.endsWith("-features")).sort(),
@@ -69,7 +69,7 @@ test("eligible release includes four unique feature scenarios", () => {
 
 test("D237 release registers five distinct real VSIX scenarios", () => {
   const names = plan(true, true).map(row => row.name);
-  assert.equal(names.length, 15);
+  assert.equal(names.length, 17);
   assert.equal(new Set(names).size, names.length);
 
   assert.ok(names.includes("ci002-named-diagnostics"));
@@ -161,7 +161,7 @@ test("D237 focal selector contains exactly its five scenarios", () => {
   assert.equal(select(scenarios, true, false).length, 1);
   assert.equal(
     select(scenarios, false, false).length,
-    15
+    17
   );
 });
 
@@ -181,13 +181,13 @@ test("all scenarios reference existing harnesses and validators", () => {
 
 test("CI003 match scenarios require a qualifying release", () => {
   const old = plan(true, true, false);
-  assert.equal(old.length, 15);
+  assert.equal(old.length, 17);
   assert.ok(
     old.every(row => !row.name.startsWith("ci003-"))
   );
 
   const eligible = plan(true, true, true);
-  assert.equal(eligible.length, 19);
+  assert.equal(eligible.length, 21);
 
   const match = eligible.filter(
     row => row.name.startsWith("ci003-match-")
@@ -263,4 +263,16 @@ test("CI003 LSP uses the real runtime and existing diagnostics harness", () => {
     scenario.ci002Cases.flatMap(row => row.navigation).length,
     7
   );
+});
+
+test("restricted Run and Debug scenarios select the setting", () => {
+  const rows = new Map(plan(false).map(row => [row.name, row]));
+
+  const run = rows.get("restricted-run");
+  assert.equal(run.permissions, "restricted");
+  assert.equal(run.ci002RunFeature, true);
+
+  const debug = rows.get("restricted-debug");
+  assert.equal(debug.permissions, "restricted");
+  assert.equal(debug.ci002ExpectedLocalValue, "false");
 });
