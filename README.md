@@ -92,6 +92,33 @@ The current extension provides the following integration surfaces:
 The extension intentionally keeps these responsibilities at the editor boundary.
 Language semantics remain external to the extension.
 
+## Runtime permissions
+
+Run Current File and Debug execute the program through the configured launcher
+and pass no capability options. The configured runtime therefore decides which
+host capabilities the program receives:
+
+- before Protos 0.4.357, including the locked 0.4.317 runtime: none;
+- from Protos 0.4.357: the launcher's defaults for trusted local programs,
+  which include filesystem, network and external execution. The filesystem
+  capability covers the directory of the source file, because Run and Debug
+  use it as the working directory.
+
+The extension has no setting to restrict or select these capabilities. In
+particular, `args` in a debug configuration are application arguments: they
+follow the source file, so `--restricted` or `--allow-...` there does not change
+the permissions. To choose them, run the program from a terminal, placing the
+options before the source file:
+
+```sh
+protos --restricted program.protos        # Protos 0.4.357 or later
+protos --allow-network program.protos
+```
+
+Run and Debug are disabled until the workspace is trusted. Neither Workspace
+Trust nor `--restricted` is an operating-system sandbox. The language server
+and formatting do not execute the program.
+
 ## Local development
 
 Install the exact dependency set recorded in the lockfile:
